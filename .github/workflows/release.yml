@@ -1,0 +1,39 @@
+name: Release Mihomo.Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package Mihomo.Windows.zip
+        run: |
+          mkdir -p dist/Mihomo.Windows
+          cp Mihomo.Windows.ps1 一键部署.bat config.yaml README.md dist/Mihomo.Windows/
+          (cd dist && zip -r9 ../Mihomo.Windows.zip Mihomo.Windows)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release delete "${TAG_NAME}" --yes || true
+          gh release create "${TAG_NAME}" Mihomo.Windows.zip \
+            --title "Mihomo.Windows ${TAG_NAME}" \
+            --notes "Windows 端 Mihomo + NSSM 系统服务一键部署工具（自动识别 AMD64/ARM64/x86 架构，自动配置 NSSM 环境变量并在线拉取最新 Mihomo Prerelease-Alpha 内核与 MetaCubeX GeoIP/GeoSite 规则库，需以管理员身份运行）。" \
+            --latest

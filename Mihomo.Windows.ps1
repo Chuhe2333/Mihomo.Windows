@@ -285,13 +285,19 @@ rules:
 # ======================== 开放 Mihomo 目录读写权限 ========================
 function Grant-MihomoFolderPermissions {
     if (Test-Path $MihomoDir) {
-        # 使用 BUILTIN\Users 通用 SID (*S-1-5-32-545)，兼容中英文等所有系统语言，方便普通编辑器直接修改 config.yaml
-        & icacls $MihomoDir /grant '*S-1-5-32-545:(OI)(CI)F' /T /C /Q | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            Write-Host "[+] 已开放 $MihomoDir 目录读写权限（可直接编辑 config.yaml）" -ForegroundColor Green
-        } else {
-            Write-Host "[!] 开放 $MihomoDir 权限时出现警告，请手动检查目录权限" -ForegroundColor Yellow
-        }
+        # 使用 BUILTIN\Users 通用 SID (S-1-5-32-545)，原生 .NET ACL 授权，兼容中英文等所有系统语言
+        $acl = Get-Acl -Path $MihomoDir
+        $usersSid = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-545')
+        $rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
+            $usersSid,
+            [System.Security.AccessControl.FileSystemRights]::FullControl,
+            ([System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit),
+            [System.Security.AccessControl.PropagationFlags]::None,
+            [System.Security.AccessControl.AccessControlType]::Allow
+        )
+        $acl.SetAccessRule($rule)
+        Set-Acl -Path $MihomoDir -AclObject $acl
+        Write-Host "[+] 已开放 $MihomoDir 目录读写权限（可直接编辑 config.yaml）" -ForegroundColor Green
     }
 }
 
@@ -370,8 +376,9 @@ function Invoke-Remove {
     }
 
     if ($Action -eq 'menu') {
-        $clean = Read-Host '是否同时删除 Mihomo/Nssm 程序目录并清理环境变量? (y/N)'
-        if ($clean -match '^[yY]$') {
+        $clean = Read-Host '是否同时删除 Mihomo/Nssm 程序目录并清理环境变量? (Y/N)'
+        if ($clean -and ($clean.Trim() -imatch '^(y|yes)$')) {
+            Start-Sleep -Seconds 1
             Remove-Item $MihomoDir, $NssmDir -Recurse -Force -ErrorAction SilentlyContinue
             Remove-NssmFromPath
             Write-Host '[+] 已清理安装目录与环境变量' -ForegroundColor Green

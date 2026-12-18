@@ -1,6 +1,8 @@
 # Mihomo.Windows
 
-Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下载 NSSM、配置系统环境变量、拉取最新 Mihomo Prerelease-Alpha 内核与 GeoIP/GeoSite 规则、注册开机自启服务）。
+**中文** | [English](./README_EN.md)
+
+Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下载 NSSM、配置系统环境变量、自动识别 AMD64/ARM64 架构拉取最新 Mihomo Prerelease-Alpha 内核与 GeoIP/GeoSite 规则、开放配置目录权限、注册开机自启服务）。
 
 ## 目录与路径约定
 
@@ -8,10 +10,15 @@ Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下�
 | :--- | :--- |
 | NSSM 主程序 | `C:\Program Files\Nssm\nssm.exe`（自动加入系统 `PATH`） |
 | Mihomo 内核 | `C:\Program Files\Mihomo\Mihomo.exe` |
-| Mihomo 配置 | `C:\Program Files\Mihomo\config.yaml` |
+| Mihomo 配置 | `C:\Program Files\Mihomo\config.yaml`（部署时自动开放目录读写权限） |
 | 系统服务数据目录 | `C:\Windows\System32\config\systemprofile\.config\mihomo` |
 | 服务名称 | `Mihomo` |
 | 执行参数 | `-f config.yaml` |
+
+## 配置文件说明
+
+- 完整官方配置示例请参考：[/docs/config.yaml](https://github.com/MetaCubeX/mihomo/blob/Alpha/docs/config.yaml)
+- 本工具默认提供 TUN 透明代理模板，部署后可直接编辑 `C:\Program Files\Mihomo\config.yaml` 填入你的节点或订阅（`proxy-providers`），保存后重启 `Mihomo` 服务即可生效。
 
 ## 使用方法
 
@@ -19,7 +26,7 @@ Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下�
 
 ### 方式一：双击交互菜单（推荐）
 右键 **`一键部署.bat`** → 选择 **「以管理员身份运行」**（直接双击也会自动弹出 UAC 请求管理员权限），按菜单编号选择操作：
-1. **一键安装部署**：安装 NSSM → 写入系统环境变量 → 自动识别 Windows 架构（AMD64 / ARM64 / x86）并下载最新 Mihomo 内核 → 下载 `GeoIP.dat`/`GeoSite.dat` → 生成 `config.yaml` → 注册并启动 `Mihomo` 服务。
+1. **一键安装部署**：安装 NSSM → 写入系统环境变量 → 自动识别 Windows 架构（AMD64 / ARM64 / x86）并下载最新 Mihomo 内核 → 下载 `GeoIP.dat`/`GeoSite.dat` → 生成 `config.yaml` 并开放目录权限 → 注册并启动 `Mihomo` 服务。
 2. **更新 Mihomo 内核**：自动停止服务 → 拉取最新 `Prerelease-Alpha` 内核 → 重启服务。
 3. **启动 / 停止 / 重启 / 图形界面修改 / 查看状态 / 卸载服务**。
 
@@ -67,3 +74,10 @@ nssm start Mihomo
 nssm stop Mihomo
 nssm restart Mihomo
 ```
+
+## 致谢
+
+- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)
+- [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
+- [MetaCubeX/Yacd-meta: Yet Another Clash Dashboard](https://github.com/MetaCubeX/Yacd-meta)
+- [MetaCubeX/metacubexd: Mihomo Dashboard, The Official One, XD](https://github.com/MetaCubeX/metacubexd)

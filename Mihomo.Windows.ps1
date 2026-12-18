@@ -119,7 +119,7 @@ function Download-File {
     param([string]$Url, [string]$OutFile)
     Write-Host "[*] 下载: $Url" -ForegroundColor Cyan
     if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-        & curl.exe -fSL --connect-timeout 15 --retry 3 $Url -o $OutFile
+        & curl.exe -fSL --ssl-no-revoke --connect-timeout 15 --retry 3 --retry-delay 2 --retry-all-errors $Url -o $OutFile
         if ($LASTEXITCODE -ne 0) { throw "下载失败: $Url" }
     } else {
         Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing

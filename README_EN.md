@@ -41,7 +41,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action
 
 ## Dashboard
 
-- **Web Dashboard**: [yacd](https://yacd.metacubex.one/#/proxies)
+- **Web Dashboard**: [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/)
 - **API Endpoint**: `http://127.0.0.1:9090` (matches `external-controller: 0.0.0.0:9090` in `config.yaml`)
 
 ## Manage Service via Windows GUI

@@ -41,7 +41,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action
 
 ## 管理面板
 
-- **在线面板地址**：[yacd](https://yacd.metacubex.one/#/proxies)
+- **在线面板地址**：[Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/)
 - **后端 API 地址**：`http://127.0.0.1:9090`（对应 `config.yaml` 中的 `external-controller: 0.0.0.0:9090`）
 
 ## Windows 图形界面管理服务

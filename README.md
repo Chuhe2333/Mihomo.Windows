@@ -38,6 +38,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action
 - **在线面板地址**：[yacd](https://yacd.metacubex.one/#/proxies)
 - **后端 API 地址**：`http://127.0.0.1:9090`（对应 `config.yaml` 中的 `external-controller: 0.0.0.0:9090`）
 
+## Windows 图形界面管理服务
+
+除了使用脚本和命令行外，也可以直接通过 Windows 自带界面管理 `Mihomo` 服务：
+
+- **任务管理器快速启停**：打开 **任务管理器** → 切换到 **服务** 选项卡 → 找到 **`Mihomo`** 服务，右键即可直接 **启动 / 停止（暂停）/ 重新启动**。
+- **设置是否开机自启动**：按 `Win + R` 输入 `services.msc` 打开 **服务** 设置（或在任务管理器右键 `Mihomo` 选择 **打开服务**）→ 双击 **`Mihomo`** → 修改 **启动类型**：
+  - `自动`：开机自动启动
+  - `手动`：仅在手动启动时运行（取消开机自启）
+  - `禁用`：禁止启动服务
+
 ## 常用 NSSM 命令速查
 
 环境变量配置完成后，可在任意管理员终端直接执行：

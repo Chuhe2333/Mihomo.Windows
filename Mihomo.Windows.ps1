@@ -282,6 +282,19 @@ rules:
     Write-Host "[+] 已生成默认配置文件 $MihomoConfig（请填入你的订阅链接）" -ForegroundColor Green
 }
 
+# ======================== 开放 Mihomo 目录读写权限 ========================
+function Grant-MihomoFolderPermissions {
+    if (Test-Path $MihomoDir) {
+        # 使用 BUILTIN\Users 通用 SID (*S-1-5-32-545)，兼容中英文等所有系统语言，方便普通编辑器直接修改 config.yaml
+        & icacls $MihomoDir /grant '*S-1-5-32-545:(OI)(CI)F' /T /C /Q | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "[+] 已开放 $MihomoDir 目录读写权限（可直接编辑 config.yaml）" -ForegroundColor Green
+        } else {
+            Write-Host "[!] 开放 $MihomoDir 权限时出现警告，请手动检查目录权限" -ForegroundColor Yellow
+        }
+    }
+}
+
 # ======================== 注册并启动 NSSM 服务 ========================
 function Register-MihomoService {
     $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
@@ -313,6 +326,7 @@ function Invoke-Deploy {
     Install-MihomoBinary
     Install-GeoData
     Ensure-ConfigFile
+    Grant-MihomoFolderPermissions
     Register-MihomoService
     Write-Host ''
     Write-Host '[OK] 部署完成！' -ForegroundColor Green

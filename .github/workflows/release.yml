@@ -24,7 +24,7 @@ jobs:
       - name: Package Mihomo.Windows.zip
         run: |
           mkdir -p dist/Mihomo.Windows
-          cp Mihomo.Windows.ps1 一键部署.bat config.yaml README.md dist/Mihomo.Windows/
+          cp Mihomo.Windows.ps1 一键部署.bat config.yaml README.md README_EN.md dist/Mihomo.Windows/
           (cd dist && zip -r9 ../Mihomo.Windows.zip Mihomo.Windows)
 
       - name: Create GitHub Release

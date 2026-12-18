@@ -13,7 +13,6 @@ $NssmExe       = Join-Path $NssmDir 'nssm.exe'
 $MihomoDir     = 'C:\Program Files\Mihomo'
 $MihomoExe     = Join-Path $MihomoDir 'Mihomo.exe'
 $MihomoConfig  = Join-Path $MihomoDir 'config.yaml'
-$MihomoLog     = Join-Path $MihomoDir 'mihomo.log'
 $MihomoHomeDir = 'C:\Windows\System32\config\systemprofile\.config\mihomo'
 $ScriptDir     = Split-Path -Parent $MyInvocation.MyCommand.Path
 
@@ -298,10 +297,8 @@ function Register-MihomoService {
     & $NssmExe set $ServiceName AppParameters '-f config.yaml'
     & $NssmExe set $ServiceName Start SERVICE_AUTO_START
     & $NssmExe set $ServiceName Description 'Mihomo Transparent Proxy Service'
-    & $NssmExe set $ServiceName AppStdout $MihomoLog
-    & $NssmExe set $ServiceName AppStderr $MihomoLog
-    & $NssmExe set $ServiceName AppRotateFiles 1
-    & $NssmExe set $ServiceName AppRotateBytes 5242880
+    & $NssmExe reset $ServiceName AppStdout 2>$null | Out-Null
+    & $NssmExe reset $ServiceName AppStderr 2>$null | Out-Null
 
     Write-Host "[*] 正在启动服务 $ServiceName..." -ForegroundColor Cyan
     & $NssmExe start $ServiceName
@@ -323,7 +320,6 @@ function Invoke-Deploy {
     Write-Host "  - Mihomo 路径: $MihomoExe"
     Write-Host "  - 配置文件   : $MihomoConfig"
     Write-Host "  - 数据目录   : $MihomoHomeDir"
-    Write-Host "  - 运行日志   : $MihomoLog"
     Write-Host '  - 提示：请编辑 config.yaml 填入订阅后执行 nssm restart Mihomo' -ForegroundColor Yellow
 }
 
@@ -347,10 +343,6 @@ function Show-Status {
     if (Test-Path $MihomoExe) {
         Write-Host '---------- 内核版本 ----------' -ForegroundColor Cyan
         & $MihomoExe -v
-    }
-    if (Test-Path $MihomoLog) {
-        Write-Host '---------- 最近日志 (20行) ----------' -ForegroundColor Cyan
-        Get-Content $MihomoLog -Tail 20
     }
 }
 
@@ -386,7 +378,7 @@ function Show-Menu {
         Write-Host '  4. 停止服务 (nssm stop Mihomo)'
         Write-Host '  5. 重启服务 (nssm restart Mihomo)'
         Write-Host '  6. 修改服务界面 (nssm edit Mihomo)'
-        Write-Host '  7. 查看服务状态与日志'
+        Write-Host '  7. 查看服务状态'
         Write-Host '  8. 卸载服务 (nssm remove Mihomo confirm)'
         Write-Host '  0. 退出'
         Write-Host '------------------------------------------'

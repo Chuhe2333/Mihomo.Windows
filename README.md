@@ -9,7 +9,6 @@ Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下�
 | NSSM 主程序 | `C:\Program Files\Nssm\nssm.exe`（自动加入系统 `PATH`） |
 | Mihomo 内核 | `C:\Program Files\Mihomo\Mihomo.exe` |
 | Mihomo 配置 | `C:\Program Files\Mihomo\config.yaml` |
-| 运行日志 | `C:\Program Files\Mihomo\mihomo.log` |
 | 系统服务数据目录 | `C:\Windows\System32\config\systemprofile\.config\mihomo` |
 | 服务名称 | `Mihomo` |
 | 执行参数 | `-f config.yaml` |
@@ -22,7 +21,7 @@ Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下�
 右键 **`一键部署.bat`** → 选择 **「以管理员身份运行」**（直接双击也会自动弹出 UAC 请求管理员权限），按菜单编号选择操作：
 1. **一键安装部署**：安装 NSSM → 写入系统环境变量 → 自动识别 Windows 架构（AMD64 / ARM64 / x86）并下载最新 Mihomo 内核 → 下载 `GeoIP.dat`/`GeoSite.dat` → 生成 `config.yaml` → 注册并启动 `Mihomo` 服务。
 2. **更新 Mihomo 内核**：自动停止服务 → 拉取最新 `Prerelease-Alpha` 内核 → 重启服务。
-3. **启动 / 停止 / 重启 / 图形界面修改 / 查看状态与日志 / 卸载服务**。
+3. **启动 / 停止 / 重启 / 图形界面修改 / 查看状态 / 卸载服务**。
 
 ### 方式二：命令行直接执行（需以管理员身份打开 PowerShell）
 ```powershell

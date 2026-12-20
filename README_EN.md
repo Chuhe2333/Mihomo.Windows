@@ -4,6 +4,8 @@
 
 One-click **Mihomo + NSSM** Windows Service deployment tool. Automatically installs NSSM, adds it to the System `PATH`, detects Windows architecture (`AMD64` / `ARM64` / `x86`), downloads the latest Mihomo `Prerelease-Alpha` core and `GeoIP.dat` / `GeoSite.dat`, grants user write permissions on the Mihomo directory, and registers an auto-start Windows service.
 
+> Download `Mihomo.Windows.zip` from [Releases (Alpha)](https://github.com/Chuhe2333/Mihomo.Windows/releases/tag/Alpha) and extract it to get started.
+
 ## Paths & Service Convention
 
 | Item | Path |

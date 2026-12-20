@@ -3,13 +3,13 @@ name: Release Mihomo.Windows
 on:
   push:
     tags:
-      - "v*"
+      - "Alpha"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v1.0.0)"
+        description: "Release tag (e.g. Alpha)"
         required: true
-        default: "v1.0.0"
+        default: "Alpha"
 
 permissions:
   contents: write
@@ -32,8 +32,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
+          gh release delete "v1.0.0" --yes --cleanup-tag || true
           gh release delete "${TAG_NAME}" --yes || true
           gh release create "${TAG_NAME}" Mihomo.Windows.zip \
-            --title "Mihomo.Windows ${TAG_NAME}" \
+            --title "Mihomo.Windows" \
             --notes "Windows 端 Mihomo + NSSM 系统服务一键部署工具（自动识别 AMD64/ARM64/x86 架构，自动配置 NSSM 环境变量并在线拉取最新 Mihomo Prerelease-Alpha 内核与 MetaCubeX GeoIP/GeoSite 规则库，需以管理员身份运行）。" \
             --latest

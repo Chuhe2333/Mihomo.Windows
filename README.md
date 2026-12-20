@@ -2,7 +2,9 @@
 
 **中文** | [English](./README_EN.md)
 
-Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下载 NSSM、配置系统环境变量、自动识别 AMD64/ARM64 架构拉取最新 Mihomo Prerelease-Alpha 内核与 GeoIP/GeoSite 规则、开放配置目录权限、注册开机自启服务）。
+Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下载 NSSM、配置系统环境变量、自动识别 AMD64/ARM64/x86 架构拉取最新 Mihomo Prerelease-Alpha 内核与 GeoIP/GeoSite 规则、开放配置目录权限、注册开机自启服务）。
+
+> 前往 [Releases (Alpha)](https://github.com/Chuhe2333/Mihomo.Windows/releases/tag/Alpha) 下载 `Mihomo.Windows.zip` 并解压即可使用。
 
 ## 目录与路径约定
 

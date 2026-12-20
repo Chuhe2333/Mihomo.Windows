@@ -1,8 +1,16 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="Mihomo.Windows" width="128" />
+
 # Mihomo.Windows
+
+**One-click Mihomo + NSSM Windows service deployment and management tool (auto-detects AMD64/ARM64, fetches latest kernel & GeoX rules)**
 
 [中文](./README.md) | **English**
 
-One-click **Mihomo + NSSM** Windows service deployment and management tool — native single-file GUI executable with built-in UAC elevation and zero external runtime dependencies.
+</div>
+
+---
 
 > Download **`Mihomo.Windows.exe`** from [Releases](https://github.com/Chuhe2333/Mihomo.Windows/releases/latest) and double-click to run.
 

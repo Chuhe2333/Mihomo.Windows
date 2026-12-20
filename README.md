@@ -2,9 +2,24 @@
 
 **中文** | [English](./README_EN.md)
 
-Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下载 NSSM、配置系统环境变量、自动识别 AMD64/ARM64/x86 架构拉取最新 Mihomo Prerelease-Alpha 内核与 GeoIP/GeoSite 规则、开放配置目录权限、注册开机自启服务）。
+Windows 端 **Mihomo + NSSM** 系统服务一键部署与管理工具（原生单文件图形界面，自动 UAC 提权，零依赖开箱即用）。
 
-> 前往 [Releases (Alpha)](https://github.com/Chuhe2333/Mihomo.Windows/releases/tag/Alpha) 下载 `Mihomo.Windows.zip` 并解压即可使用。
+> 前往 [Releases](https://github.com/Chuhe2333/Mihomo.Windows/releases/latest) 直接下载 **`Mihomo.Windows.exe`** 双击运行即可。
+
+## 核心功能
+
+- **一键安装部署**：
+  - 自动下载安装 NSSM 并写入系统环境变量 `PATH`
+  - 自动识别真实系统架构（**AMD64 / ARM64 / x86**，可穿透 ARM64 的 x64 模拟层）并拉取最新 `MetaCubeX/mihomo` `Prerelease-Alpha` 内核
+  - 自动下载最新 `GeoIP.dat` / `GeoSite.dat` 规则库
+  - 自动生成默认 TUN 透明代理 `config.yaml`（若已存在则保留原配置）并开放配置目录读写权限
+  - 注册为开机自启的 `Mihomo` Windows 系统服务并立即启动
+- **图形化运维管理**：
+  - 实时展示系统架构、服务运行状态、Mihomo 内核版本与配置文件状态
+  - 一键更新 Mihomo 内核、更新 GeoIP/GeoSite 规则库
+  - 一键启动 / 停止 / 重启服务、打开 NSSM 服务编辑界面、卸载服务（可选是否清理程序目录与环境变量）
+  - 快捷入口：直接编辑 `config.yaml`、打开安装目录、一键打开 **Yacd** / **MetaCubeXD** 管理面板
+- **兼顾命令行调用**：支持通过命令行参数执行无界面静默操作，适合脚本集成
 
 ## 目录与路径约定
 
@@ -12,74 +27,48 @@ Windows 端 **Mihomo + NSSM** 系统服务一键部署工具（支持自动下�
 | :--- | :--- |
 | NSSM 主程序 | `C:\Program Files\Nssm\nssm.exe`（自动加入系统 `PATH`） |
 | Mihomo 内核 | `C:\Program Files\Mihomo\Mihomo.exe` |
-| Mihomo 配置 | `C:\Program Files\Mihomo\config.yaml`（部署时自动开放目录读写权限） |
-| 系统服务数据目录 | `C:\Windows\System32\config\systemprofile\.config\mihomo` |
-| 服务名称 | `Mihomo` |
-| 执行参数 | `-f config.yaml` |
-
-## 配置文件说明
-
-- 完整官方配置示例请参考：[/docs/config.yaml](https://github.com/MetaCubeX/mihomo/blob/Alpha/docs/config.yaml)
-- 本工具默认提供 TUN 透明代理模板，部署后可直接编辑 `C:\Program Files\Mihomo\config.yaml` 填入你的节点或订阅（`proxy-providers`），保存后重启 `Mihomo` 服务即可生效。
+| Mihomo 配置 | `C:\Program Files\Mihomo\config.yaml`（部署时自动开放普通用户读写权限） |
+| 服务数据目录 | `C:\Windows\System32\config\systemprofile\.config\mihomo`（存放 `GeoIP.dat` / `GeoSite.dat`） |
+| Windows 服务名 | `Mihomo`（启动参数 `-f config.yaml`） |
 
 ## 使用方法
 
-> **注意：本脚本涉及写入 `C:\Program Files\`、修改系统环境变量及注册 Windows 系统服务，必须以「管理员身份」运行！**
+### 图形界面（推荐）
+1. 下载并双击运行 `Mihomo.Windows.exe`（自动弹出 UAC 请求管理员权限）。
+2. 点击 **「一键安装部署」** 完成全套环境搭建。
+3. 点击 **「编辑 config.yaml」** 填入你的节点或订阅（`proxy-providers`），保存后点击 **「重启服务」** 即可生效。
+4. 点击 **「打开 Yacd 面板」** 或 **「打开 MetaCubeXD」**（后端地址 `http://127.0.0.1:9090`）切换节点与查看流量。
 
-### 方式一：双击交互菜单（推荐）
-右键 **`一键部署.bat`** → 选择 **「以管理员身份运行」**（直接双击也会自动弹出 UAC 请求管理员权限），按菜单编号选择操作：
-1. **一键安装部署**：安装 NSSM → 写入系统环境变量 → 自动识别 Windows 架构（AMD64 / ARM64 / x86）并下载最新 Mihomo 内核 → 下载 `GeoIP.dat`/`GeoSite.dat` → 生成 `config.yaml` 并开放目录权限 → 注册并启动 `Mihomo` 服务。
-2. **更新 Mihomo 内核**：自动停止服务 → 拉取最新 `Prerelease-Alpha` 内核 → 重启服务。
-3. **启动 / 停止 / 重启 / 图形界面修改 / 查看状态 / 卸载服务**。
-
-### 方式二：命令行直接执行（需以管理员身份打开 PowerShell）
+### 命令行参数（需管理员终端）
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action install
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action update
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action restart
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action status
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action remove
+Mihomo.Windows.exe --install   # 一键安装部署
+Mihomo.Windows.exe --update    # 更新 Mihomo 内核
+Mihomo.Windows.exe --geo       # 更新 GeoIP / GeoSite 规则库
+Mihomo.Windows.exe --start     # 启动服务
+Mihomo.Windows.exe --stop      # 停止服务
+Mihomo.Windows.exe --restart   # 重启服务
+Mihomo.Windows.exe --status    # 查看架构、服务与内核状态
+Mihomo.Windows.exe --remove    # 卸载服务（保留配置）
 ```
 
-## 管理面板
+## 本地构建
 
-- **在线面板地址**：[Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/)
-- **后端 API 地址**：`http://127.0.0.1:9090`（对应 `config.yaml` 中的 `external-controller: 0.0.0.0:9090`）
+无需安装 Visual Studio 或额外 SDK，使用 Windows 自带 .NET Framework 4.8 编译器即可一键编译：
 
-## Windows 图形界面管理服务
-
-除了使用脚本和命令行外，也可以直接通过 Windows 自带界面管理 `Mihomo` 服务：
-
-- **任务管理器快速启停**：打开 **任务管理器** → 切换到 **服务** 选项卡 → 找到 **`Mihomo`** 服务，右键即可直接 **启动 / 停止（暂停）/ 重新启动**。
-- **设置是否开机自启动**：按 `Win + R` 输入 `services.msc` 打开 **服务** 设置（或在任务管理器右键 `Mihomo` 选择 **打开服务**）→ 双击 **`Mihomo`** → 修改 **启动类型**：
-  - `自动`：开机自动启动
-  - `手动`：仅在手动启动时运行（取消开机自启）
-  - `禁用`：禁止启动服务
-
-## 常用 NSSM 命令速查
-
-环境变量配置完成后，可在任意管理员终端直接执行：
-
-```cmd
-:: 安装服务
-nssm install Mihomo
-
-:: 删除服务（弹窗确认 / 直接确认）
-nssm remove Mihomo
-nssm remove Mihomo confirm
-
-:: 图形界面修改服务
-nssm edit Mihomo
-
-:: 启动 / 停止 / 重启服务
-nssm start Mihomo
-nssm stop Mihomo
-nssm restart Mihomo
+```powershell
+.\build.ps1
 ```
+
+编译产物位于 `dist\Mihomo.Windows.exe`。
+
+## 管理面板与配置参考
+
+- 在线面板：[Yacd](https://yacd.metacubex.one/#/proxies) | [MetaCubeXD](https://metacubex.github.io/metacubexd/)（后端 API：`http://127.0.0.1:9090`）
+- 官方配置参考：[MetaCubeX/mihomo docs/config.yaml](https://github.com/MetaCubeX/mihomo/blob/Alpha/docs/config.yaml)
 
 ## 致谢
 
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
-- [MetaCubeX/Yacd-meta: Yet Another Clash Dashboard](https://github.com/MetaCubeX/Yacd-meta)
-- [MetaCubeX/metacubexd: Mihomo Dashboard, The Official One, XD](https://github.com/MetaCubeX/metacubexd)
+- [NSSM - the Non-Sucking Service Manager](https://nssm.cc/)
+- [MetaCubeX/Yacd-meta](https://github.com/MetaCubeX/Yacd-meta) · [MetaCubeX/metacubexd](https://github.com/MetaCubeX/metacubexd)

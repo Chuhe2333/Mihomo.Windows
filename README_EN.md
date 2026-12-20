@@ -2,82 +2,67 @@
 
 [中文](./README.md) | **English**
 
-One-click **Mihomo + NSSM** Windows Service deployment tool. Automatically installs NSSM, adds it to the System `PATH`, detects Windows architecture (`AMD64` / `ARM64` / `x86`), downloads the latest Mihomo `Prerelease-Alpha` core and `GeoIP.dat` / `GeoSite.dat`, grants user write permissions on the Mihomo directory, and registers an auto-start Windows service.
+One-click **Mihomo + NSSM** Windows service deployment and management tool — native single-file GUI executable with built-in UAC elevation and zero external runtime dependencies.
 
-> Download `Mihomo.Windows.zip` from [Releases (Alpha)](https://github.com/Chuhe2333/Mihomo.Windows/releases/tag/Alpha) and extract it to get started.
+> Download **`Mihomo.Windows.exe`** from [Releases](https://github.com/Chuhe2333/Mihomo.Windows/releases/latest) and double-click to run.
 
-## Paths & Service Convention
+## Features
+
+- **One-Click Deployment**:
+  - Downloads and installs NSSM (`C:\Program Files\Nssm\nssm.exe`) and adds it to system `PATH`
+  - Auto-detects native OS architecture (**AMD64 / ARM64 / x86**) and fetches the latest `MetaCubeX/mihomo` `Prerelease-Alpha` binary
+  - Downloads the latest `GeoIP.dat` and `GeoSite.dat` rule databases
+  - Generates a default TUN `config.yaml` (preserving any existing config) and grants user read/write permissions to `C:\Program Files\Mihomo`
+  - Registers and starts the `Mihomo` Windows service (`-f config.yaml`, auto-start on boot)
+- **Visual Service Management**:
+  - Live architecture, service status, kernel version, and config file indicators
+  - One-click kernel update, GeoIP/GeoSite update, Start / Stop / Restart / NSSM Edit / Uninstall
+  - Quick actions to edit `config.yaml`, open the install directory, and launch **Yacd** or **MetaCubeXD** dashboards
+- **CLI Support**: Supports headless command-line switches for scripting and automation
+
+## Paths & Conventions
 
 | Item | Path |
 | :--- | :--- |
-| NSSM Binary | `C:\Program Files\Nssm\nssm.exe` (automatically added to System `PATH`) |
-| Mihomo Core | `C:\Program Files\Mihomo\Mihomo.exe` |
-| Mihomo Config | `C:\Program Files\Mihomo\config.yaml` (folder write permissions granted automatically) |
-| Service Data Directory | `C:\Windows\System32\config\systemprofile\.config\mihomo` |
-| Service Name | `Mihomo` |
-| Arguments | `-f config.yaml` |
-
-## Configuration
-
-- **Configuration example**: Configuration example is located at [/docs/config.yaml](https://github.com/MetaCubeX/mihomo/blob/Alpha/docs/config.yaml).
-- A default TUN configuration template is included. After deployment, edit `C:\Program Files\Mihomo\config.yaml` to add your proxies or `proxy-providers`, then restart the `Mihomo` service.
+| NSSM Binary | `C:\Program Files\Nssm\nssm.exe` (added to system `PATH`) |
+| Mihomo Kernel | `C:\Program Files\Mihomo\Mihomo.exe` |
+| Config File | `C:\Program Files\Mihomo\config.yaml` |
+| Service Data Dir | `C:\Windows\System32\config\systemprofile\.config\mihomo` (`GeoIP.dat` / `GeoSite.dat`) |
+| Service Name | `Mihomo` (`-f config.yaml`) |
 
 ## Usage
 
-> **Note: This script writes to `C:\Program Files\`, modifies the System `PATH`, and manages Windows Services. It must be run as Administrator!**
+### GUI (Recommended)
+1. Download and double-click `Mihomo.Windows.exe` (accept the UAC prompt).
+2. Click **一键安装部署** (Deploy) to set up NSSM, Mihomo, GeoX, and the Windows service.
+3. Click **编辑 config.yaml** to add your proxies/subscriptions, save, and click **重启服务** (Restart).
+4. Open **Yacd** or **MetaCubeXD** (API endpoint: `http://127.0.0.1:9090`).
 
-### Option 1: Interactive Menu (Recommended)
-Right-click **`一键部署.bat`** → **Run as administrator** (double-clicking also triggers UAC elevation), then choose from the menu:
-1. **One-click Deploy**: Install NSSM → Add to System `PATH` → Auto-detect `AMD64`/`ARM64`/`x86` and download Mihomo core → Download `GeoIP.dat`/`GeoSite.dat` → Generate `config.yaml` & grant folder permissions → Register & start `Mihomo` service.
-2. **Update Mihomo Core**: Stop service → Download latest `Prerelease-Alpha` → Restart service.
-3. **Start / Stop / Restart / Edit GUI / Status / Uninstall Service**.
-
-### Option 2: PowerShell CLI (Run as Administrator)
+### CLI (Elevated Terminal)
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action install
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action update
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action restart
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action status
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Mihomo.Windows.ps1 -Action remove
+Mihomo.Windows.exe --install
+Mihomo.Windows.exe --update
+Mihomo.Windows.exe --geo
+Mihomo.Windows.exe --start
+Mihomo.Windows.exe --stop
+Mihomo.Windows.exe --restart
+Mihomo.Windows.exe --status
+Mihomo.Windows.exe --remove
 ```
 
-## Dashboard
+## Build Locally
 
-- **Web Dashboard**: [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/)
-- **API Endpoint**: `http://127.0.0.1:9090` (matches `external-controller: 0.0.0.0:9090` in `config.yaml`)
+No Visual Studio or external SDK required — builds directly with Windows' built-in .NET Framework 4.8 compiler:
 
-## Manage Service via Windows GUI
-
-- **Task Manager**: Open **Task Manager** → **Services** tab → locate **`Mihomo`**, right-click to **Start / Stop / Restart**.
-- **Auto-Start Settings**: Press `Win + R`, run `services.msc` (or right-click `Mihomo` in Task Manager → **Open Services**) → double-click **`Mihomo`** → change **Startup type**:
-  - `Automatic`: Start automatically on boot
-  - `Manual`: Start only manually (disables auto-start)
-  - `Disabled`: Prevent service from starting
-
-## Common NSSM Commands
-
-Once `C:\Program Files\Nssm` is in `PATH`, run in any elevated terminal:
-
-```cmd
-:: Install service
-nssm install Mihomo
-
-:: Remove service (prompt / confirmed)
-nssm remove Mihomo
-nssm remove Mihomo confirm
-
-:: Edit service in GUI
-nssm edit Mihomo
-
-:: Start / Stop / Restart service
-nssm start Mihomo
-nssm stop Mihomo
-nssm restart Mihomo
+```powershell
+.\build.ps1
 ```
 
-## Acknowledgements
+Output: `dist\Mihomo.Windows.exe`.
+
+## Credits
 
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
-- [MetaCubeX/Yacd-meta: Yet Another Clash Dashboard](https://github.com/MetaCubeX/Yacd-meta)
-- [MetaCubeX/metacubexd: Mihomo Dashboard, The Official One, XD](https://github.com/MetaCubeX/metacubexd)
+- [NSSM](https://nssm.cc/)
+- [Yacd-meta](https://github.com/MetaCubeX/Yacd-meta) · [metacubexd](https://github.com/MetaCubeX/metacubexd)

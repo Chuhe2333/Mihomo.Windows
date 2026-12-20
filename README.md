@@ -2,7 +2,7 @@
 
 **中文** | [English](./README_EN.md)
 
-Windows 端 **Mihomo + NSSM** 系统服务一键部署与管理工具（原生单文件图形界面，自动 UAC 提权，零依赖开箱即用）。
+Windows 端 Mihomo + NSSM 系统服务一键部署工具（自动识别 AMD64/ARM64 架构，在线拉取内核与规则库）。
 
 > 前往 [Releases](https://github.com/Chuhe2333/Mihomo.Windows/releases/latest) 直接下载 **`Mihomo.Windows.exe`** 双击运行即可。
 

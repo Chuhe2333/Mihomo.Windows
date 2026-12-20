@@ -249,7 +249,7 @@ namespace MihomoWindows
             };
             var lblSub = new Label
             {
-                Text = "Windows 端 Mihomo + NSSM 系统服务一键部署与管理工具",
+                Text = "Windows 端 Mihomo + NSSM 系统服务一键部署工具（自动识别 AMD64/ARM64 架构，在线拉取内核与规则库）",
                 Font = new Font("Microsoft YaHei UI", 8.5f),
                 ForeColor = Color.FromArgb(100, 116, 139),
                 BackColor = Color.Transparent,

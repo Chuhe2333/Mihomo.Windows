@@ -193,7 +193,11 @@ namespace MihomoWindows
             if (_dpi < 1f) _dpi = 1f;
 
             InitializeUi();
-            Load += (s, e) => RefreshStatusAsync();
+            Load += (s, e) =>
+            {
+                Task.Run(() => ServiceManager.EnsureStartMenuShortcut(Log));
+                RefreshStatusAsync();
+            };
         }
 
         private int S(int px)
@@ -224,7 +228,8 @@ namespace MihomoWindows
             ClientSize = new Size(S(740), S(680));
             BackColor = Color.FromArgb(243, 246, 250);
             Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Regular);
-            Icon = SystemIcons.Application;
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application; }
+            catch { Icon = SystemIcons.Application; }
 
             int pad = S(18);
             int cardW = ClientSize.Width - pad * 2;

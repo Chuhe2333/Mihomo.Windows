@@ -6,6 +6,7 @@
     <AssemblyName>Mihomo.Windows</AssemblyName>
     <RootNamespace>MihomoWindows</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <Deterministic>true</Deterministic>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

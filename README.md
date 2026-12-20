@@ -27,7 +27,7 @@ Windows 端 Mihomo + NSSM 系统服务一键部署工具（自动识别 AMD64/AR
 | :--- | :--- |
 | NSSM 主程序 | `C:\Program Files\Nssm\nssm.exe`（自动加入系统 `PATH`） |
 | Mihomo 内核 | `C:\Program Files\Mihomo\Mihomo.exe` |
-| 管理工具副本 | `C:\Program Files\Mihomo\Mihomo.Windows.exe`（部署时自动复制保留，方便日后随时管理） |
+| 管理工具副本 | `C:\Program Files\Mihomo\Mihomo.Windows.exe`（部署时自动复制并创建开始菜单快捷方式） |
 | Mihomo 配置 | `C:\Program Files\Mihomo\config.yaml`（部署时自动开放普通用户读写权限） |
 | 服务数据目录 | `C:\Windows\System32\config\systemprofile\.config\mihomo`（存放 `GeoIP.dat` / `GeoSite.dat`） |
 | Windows 服务名 | `Mihomo`（启动参数 `-f config.yaml`） |

@@ -159,6 +159,7 @@ namespace MihomoWindows
             InstallGeoData(log);
             EnsureConfigFile(log);
             InstallSelfManager(log);
+            EnsureStartMenuShortcut(log);
             GrantMihomoFolderPermissions(log);
             RegisterAndStartService(log);
             log("[OK] 一键部署完成！请编辑 config.yaml 填入订阅后重启服务。");
@@ -244,7 +245,8 @@ namespace MihomoWindows
                 TryDeleteDirectory(MihomoDir, log);
                 TryDeleteDirectory(NssmDir, log);
                 RemoveNssmFromPath(log);
-                log("[+] 已清理安装目录与系统环境变量 PATH");
+                RemoveStartMenuShortcut(log);
+                log("[+] 已清理安装目录、快捷方式与系统环境变量 PATH");
             }
         }
 
@@ -371,6 +373,67 @@ namespace MihomoWindows
             {
                 log("[!] 复制管理器到安装目录失败（不影响服务）: " + ex.Message);
             }
+        }
+
+        public static void EnsureStartMenuShortcut(Action<string> log)
+        {
+            try
+            {
+                string programsDir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+                if (string.IsNullOrEmpty(programsDir)) return;
+
+                string lnkPath = Path.Combine(programsDir, "Mihomo.Windows.lnk");
+                string targetExe = File.Exists(ManagerExe)
+                    ? Path.GetFullPath(ManagerExe)
+                    : Path.GetFullPath(Process.GetCurrentProcess().MainModule.FileName);
+
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return;
+
+                object shell = Activator.CreateInstance(shellType);
+                try
+                {
+                    object shortcut = shellType.InvokeMember("CreateShortcut",
+                        System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
+                    Type scType = shortcut.GetType();
+                    string existingTarget = (scType.InvokeMember("TargetPath",
+                        System.Reflection.BindingFlags.GetProperty, null, shortcut, null) ?? "").ToString();
+
+                    if (File.Exists(lnkPath) && existingTarget.Equals(targetExe, StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    scType.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { targetExe });
+                    scType.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { Path.GetDirectoryName(targetExe) });
+                    scType.InvokeMember("IconLocation", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { targetExe + ",0" });
+                    scType.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "Mihomo.Windows - Mihomo + NSSM 系统服务管理工具" });
+                    scType.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, shortcut, null);
+                    if (log != null) log("[+] 已创建开始菜单快捷方式: " + lnkPath);
+                }
+                finally
+                {
+                    if (shell != null) Marshal.ReleaseComObject(shell);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (log != null) log("[!] 创建开始菜单快捷方式失败: " + ex.Message);
+            }
+        }
+
+        public static void RemoveStartMenuShortcut(Action<string> log)
+        {
+            try
+            {
+                string programsDir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+                if (string.IsNullOrEmpty(programsDir)) return;
+                string lnkPath = Path.Combine(programsDir, "Mihomo.Windows.lnk");
+                if (File.Exists(lnkPath))
+                {
+                    File.Delete(lnkPath);
+                    if (log != null) log("[-] 已删除开始菜单快捷方式: " + lnkPath);
+                }
+            }
+            catch { }
         }
 
         public static void GrantMihomoFolderPermissions(Action<string> log)

@@ -14,6 +14,7 @@ $outExe = "$PSScriptRoot\dist\Mihomo.Windows.exe"
     /platform:anycpu `
     /utf8output `
     /win32manifest:"$PSScriptRoot\app.manifest" `
+    /win32icon:"$PSScriptRoot\app.ico" `
     /out:$outExe `
     /r:System.dll `
     /r:System.Core.dll `

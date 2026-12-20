@@ -26,6 +26,7 @@ One-click **Mihomo + NSSM** Windows service deployment and management tool — n
 | :--- | :--- |
 | NSSM Binary | `C:\Program Files\Nssm\nssm.exe` (added to system `PATH`) |
 | Mihomo Kernel | `C:\Program Files\Mihomo\Mihomo.exe` |
+| Manager Copy | `C:\Program Files\Mihomo\Mihomo.Windows.exe` (auto-copied during deploy) |
 | Config File | `C:\Program Files\Mihomo\config.yaml` |
 | Service Data Dir | `C:\Windows\System32\config\systemprofile\.config\mihomo` (`GeoIP.dat` / `GeoSite.dat`) |
 | Service Name | `Mihomo` (`-f config.yaml`) |

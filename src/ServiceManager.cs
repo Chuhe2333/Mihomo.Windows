@@ -37,6 +37,7 @@ namespace MihomoWindows
         public static readonly string NssmExe = Path.Combine(NssmDir, "nssm.exe");
         public const string MihomoDir = @"C:\Program Files\Mihomo";
         public static readonly string MihomoExe = Path.Combine(MihomoDir, "Mihomo.exe");
+        public static readonly string ManagerExe = Path.Combine(MihomoDir, "Mihomo.Windows.exe");
         public static readonly string MihomoConfig = Path.Combine(MihomoDir, "config.yaml");
         public const string MihomoHomeDir = @"C:\Windows\System32\config\systemprofile\.config\mihomo";
 
@@ -157,6 +158,7 @@ namespace MihomoWindows
             InstallMihomoBinary(log);
             InstallGeoData(log);
             EnsureConfigFile(log);
+            InstallSelfManager(log);
             GrantMihomoFolderPermissions(log);
             RegisterAndStartService(log);
             log("[OK] 一键部署完成！请编辑 config.yaml 填入订阅后重启服务。");
@@ -344,6 +346,31 @@ namespace MihomoWindows
 
             File.WriteAllText(MihomoConfig, DefaultConfigYaml, new UTF8Encoding(false));
             log("[+] 已生成默认配置文件 " + MihomoConfig + "（请填入你的订阅链接）");
+        }
+
+        public static void InstallSelfManager(Action<string> log)
+        {
+            try
+            {
+                Directory.CreateDirectory(MihomoDir);
+                string currentExe = Process.GetCurrentProcess().MainModule.FileName;
+                if (string.IsNullOrEmpty(currentExe) || !File.Exists(currentExe)) return;
+
+                string srcFull = Path.GetFullPath(currentExe);
+                string dstFull = Path.GetFullPath(ManagerExe);
+                if (srcFull.Equals(dstFull, StringComparison.OrdinalIgnoreCase))
+                {
+                    log("[=] 当前已从 " + ManagerExe + " 运行，跳过自复制");
+                    return;
+                }
+
+                File.Copy(srcFull, dstFull, true);
+                log("[+] 已将管理器复制到 " + ManagerExe);
+            }
+            catch (Exception ex)
+            {
+                log("[!] 复制管理器到安装目录失败（不影响服务）: " + ex.Message);
+            }
         }
 
         public static void GrantMihomoFolderPermissions(Action<string> log)
